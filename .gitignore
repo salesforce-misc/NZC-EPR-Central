@@ -42,6 +42,9 @@ $RECYCLE.BIN/
 # Local environment variables
 .env
 
+# Cursor IDE
+.cursor/
+
 # Python Salesforce Functions
 **/__pycache__/
 **/.venv/
