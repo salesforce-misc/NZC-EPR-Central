@@ -2,9 +2,4 @@
 <WaveApplication xmlns="http://soap.sforce.com/2006/04/metadata">
     <folder>EPR</folder>
     <masterLabel>EPR</masterLabel>
-    <shares>
-        <accessLevel>Manage</accessLevel>
-        <sharedTo>trailsignup.67e00b420ec632@salesforce.com</sharedTo>
-        <sharedToType>User</sharedToType>
-    </shares>
 </WaveApplication>

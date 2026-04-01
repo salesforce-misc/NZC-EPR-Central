@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>EPR_Applied_Fee__c</members>
+        <members>EPR_Fee_Schedule__c</members>
+        <members>Product_Packaging__c</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
+        <members>EPR_Applied_Fee__c</members>
+        <members>EPR_Fee_Schedule__c</members>
+        <members>Product_Packaging__c</members>
+        <name>CustomTab</name>
+    </types>
+    <types>
+        <members>EPR_Applied_Fee__c-EPR Applied Fee Layout</members>
+        <members>EPR_Fee_Schedule__c-EPR Fee Schedule Layout</members>
+        <members>Product_Packaging__c-Product Packaging Layout</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>Oregon_EPR_Producer_Report_Preparation_Wizard</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>EPR_Central</members>
+        <name>CustomApplication</name>
+    </types>
+    <types>
+        <members>Task_Record_Page</members>
+        <members>Order_Product_Record_Page</members>
+        <members>EPR_Central_UtilityBar</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>NZC_Logo1</members>
+        <name>ContentAsset</name>
+    </types>
+    <version>65.0</version>
+</Package>

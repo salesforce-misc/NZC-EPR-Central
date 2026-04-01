@@ -3,12 +3,6 @@
     <isVisibleByExternalUsers>false</isVisibleByExternalUsers>
     <language>en_US</language>
     <masterLabel>NZC_Logopng1</masterLabel>
-    <relationships>
-        <insightsApplication>
-            <access>VIEWER</access>
-            <name>EPR</name>
-        </insightsApplication>
-    </relationships>
     <versions>
         <version>
             <number>1</number>

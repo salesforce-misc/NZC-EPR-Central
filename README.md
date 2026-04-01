@@ -11,11 +11,13 @@
 
 <div align="center">
 
-[![Deploy to Salesforce](https://img.shields.io/badge/Deploy%20to%20Salesforce-00A1E0?style=for-the-badge&logo=salesforce&logoColor=white)](https://githubsfdeploy.herokuapp.com?owner=jvillalpando_sfemu&repo=NZC-EPR-Central&ref=main)
+[![Deploy Baseline](https://img.shields.io/badge/Deploy%20Baseline-00A1E0?style=for-the-badge&logo=salesforce&logoColor=white)](https://githubsfdeploy.herokuapp.com?owner=carlosvl&repo=NZC-EPR-Central&ref=deploy-baseline)
+[![Deploy Analytics Add--on](https://img.shields.io/badge/Deploy%20Analytics%20Add--on-032D60?style=for-the-badge&logo=salesforce&logoColor=white)](https://githubsfdeploy.herokuapp.com?owner=carlosvl&repo=NZC-EPR-Central&ref=deploy-analytics)
+[![Deploy Industries Add--on](https://img.shields.io/badge/Deploy%20Industries%20Add--on-FFB000?style=for-the-badge&logo=salesforce&logoColor=white)](https://githubsfdeploy.herokuapp.com?owner=carlosvl&repo=NZC-EPR-Central&ref=deploy-industries)
 
-**One-click deployment to your Salesforce org**
+**One-click deployment to your Salesforce org (tiered)**
 
-> **Note:** Requires a Net Zero Cloud-enabled org. Alternatively, use the [Salesforce CLI deployment method](#-option-3-salesforce-cli-deployment) below.
+> **Prerequisite labels:** Baseline = minimal Salesforce prerequisites, Analytics Add-on = CRM Analytics required, Industries Add-on = Net Zero/Industries metadata required.
 
 </div>
 
@@ -55,13 +57,18 @@
 
 Before you begin, ensure you have the following:
 
-- ✅ **Salesforce Net Zero Cloud** licensed and configured in your org
-- ✅ **CRM Analytics** (Tableau CRM) enabled for dashboard functionality
-- ✅ **Industries Cloud features** enabled (Information Library, Supplier ESG)
 - ✅ **Git** installed on your local machine (for CLI deployment)
 - ✅ **Salesforce CLI** v2+ (latest version recommended)
 - ✅ **Salesforce user** with System Administrator or deployment permissions
-- ✅ **Active Salesforce org** (Sandbox or Developer Edition with Net Zero Cloud)
+- ✅ **Active Salesforce org** (Sandbox or Developer Edition)
+
+#### Prerequisite Matrix by Deployment Tier
+
+| Tier              | Required                                                                                 |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| Baseline          | Lightning Experience, metadata deploy permissions                                        |
+| Analytics Add-on  | Everything in Baseline + CRM Analytics enabled                                           |
+| Industries Add-on | Everything in Baseline + Net Zero/Industries components and dependent objects/list views |
 
 ### 🔧 Installation
 
@@ -69,7 +76,17 @@ Choose your preferred deployment method:
 
 #### 🎯 Option 1: One-Click GitHub Deploy _(Recommended)_
 
-Click the **"Deploy to Salesforce"** button above for instant deployment to your org.
+Use the tiered buttons above:
+
+1. **Deploy Baseline** (recommended first)
+2. **Deploy Analytics Add-on** (if CRM Analytics is enabled)
+3. **Deploy Industries Add-on** (if Net Zero/Industries dependencies are present)
+
+These buttons are branch-based:
+
+- `deploy-baseline`
+- `deploy-analytics`
+- `deploy-industries`
 
 #### 📦 Option 2: Workbench Deployment
 
@@ -77,7 +94,7 @@ For environments where GitHub access is restricted:
 
 1. **Download** the pre-built deployment package:
    - Direct download: [NZC-EPR-Central-Deploy.zip](./NZC-EPR-Central-Deploy.zip)
-   - Or download from the [GitHub Releases](https://github.com/jvillalpando_sfemu/NZC-EPR-Central/releases) tab
+   - Or download from the [GitHub Releases](https://github.com/carlosvl/NZC-EPR-Central/releases) tab
 2. **Navigate** to [Salesforce Workbench](https://workbench.developerforce.com/login.php)
 3. **Login** to your target org
 4. **Go to** Migration → Deploy
@@ -92,7 +109,7 @@ For developers who prefer command-line tools:
 ##### 3.1 Clone the Repository
 
 ```bash
-git clone https://github.com/jvillalpando_sfemu/NZC-EPR-Central.git
+git clone https://github.com/carlosvl/NZC-EPR-Central.git
 cd NZC-EPR-Central
 ```
 
@@ -112,14 +129,28 @@ sf org login web --set-default --alias MyOrg --instance-url https://test.salesfo
 sf org login web --set-default --alias MyOrg
 ```
 
-##### 3.4 Deploy the Metadata
+##### 3.4 Deploy by Tier
 
 ```bash
-# Deploy all components (Salesforce CLI v2)
-sf project deploy start --source-dir force-app --target-org MyOrg
+# Baseline (works in most orgs)
+./scripts/deploy/deploy-baseline.sh MyOrg
 
-# Or using legacy sfdx command
-sfdx force:source:deploy -p force-app -u MyOrg
+# Optional: analytics package
+./scripts/deploy/deploy-optional.sh MyOrg analytics
+
+# Optional: industries package
+./scripts/deploy/deploy-optional.sh MyOrg industries
+
+# Optional: deploy both optional tiers
+./scripts/deploy/deploy-optional.sh MyOrg all
+```
+
+You can also deploy directly with manifests:
+
+```bash
+sf project deploy start --target-org MyOrg --manifest manifest/package-baseline.xml
+sf project deploy start --target-org MyOrg --manifest manifest/package-analytics.xml
+sf project deploy start --target-org MyOrg --manifest manifest/package-industries.xml
 ```
 
 **Note:** This accelerator is compatible with CI/CD tools like Gearset, Copado, and Flosum.
@@ -144,7 +175,7 @@ After deploying with any method above, complete these manual steps:
    - Activate `Task_Record_Page` for the Task object
    - Activate `Document_Clause_Record_Page` for the DocumentClause object
 
-4. **Configure CRM Analytics**
+4. **Configure CRM Analytics** _(Analytics Add-on only)_
    - Open the **EPR** Analytics app and verify the dataset is accessible
    - Refresh the `Oregon_EPR_Forecasted_Fee_Program_Dataset` if needed
    - Confirm the **EPR Fee Forecast Dashboard** renders on the EPR Home page
@@ -152,6 +183,21 @@ After deploying with any method above, complete these manual steps:
 5. **Load Fee Schedule Data**
    - Import EPR fee schedule records for your applicable states and years
    - Follow the [Usage instructions](#-usage) below to begin tracking applied fees
+
+---
+
+### 🧯 Deployment Troubleshooting
+
+- **`WaveApplication ... no User named ... found`**  
+  Remove org-specific sharing from wave app metadata (already done in this repo) and redeploy the Analytics add-on.
+- **`Application 'EPR' does not exist` (Wave dashboard/dataset/content asset)**  
+  Deploy baseline first, then deploy `manifest/package-analytics.xml`.
+- **`Error retrieving filter [EPR_Programs]` or `[Oregon_Orders]`**  
+  Deploy Industries add-on only in orgs where those objects/list views are available, or use baseline only.
+- **`Could not find related list [Generated_Waste__r] for entity [OrderItem]`**  
+  Deploy Industries add-on metadata (`GeneratedWaste` relationship) before pages that reference it.
+- **`EPR_Home does not exist or is not a valid override for action Tab`**  
+  Baseline app intentionally removes the home override to keep deployment generic.
 
 ---
 
