@@ -255,11 +255,11 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>entityName</name>
-                    <value>ImpactRiskOpportunity</value>
+                    <value>EPR_Fee_Schedule__c</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>filterName</name>
-                    <value>Oregon_EPR_IROs</value>
+                    <value>All</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>hideActionBar</name>
