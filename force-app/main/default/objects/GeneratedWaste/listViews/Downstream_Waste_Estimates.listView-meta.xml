@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Downstream_Waste_Estimates</fullName>
+    <columns>Name</columns>
+    <columns>WasteType</columns>
+    <columns>DisposalType</columns>
+    <columns>StartDate</columns>
+    <columns>EndDate</columns>
+    <columns>DisposedWasteQuantity</columns>
+    <columns>DisposedWasteQuantityUnit</columns>
+    <columns>Scp3DnstrmEndLifeSoldPrdct</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Order_Product__c</field>
+        <operation>notEqual</operation>
+    </filters>
+    <label>Downstream Waste Estimates</label>
+</ListView>

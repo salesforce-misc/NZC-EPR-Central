@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <columns>NAME</columns>
+    <columns>State__c</columns>
+    <columns>Year__c</columns>
+    <columns>Material_Class__c</columns>
+    <columns>Covered_Material_Type__c</columns>
+    <columns>Accepted_PRO_RAL__c</columns>
+    <columns>Accepted_USCL_or_LG_Depot__c</columns>
+    <columns>LOW_Base_Fee_Rate_lb__c</columns>
+    <columns>LOW_SIM_Portion_lb__c</columns>
+    <columns>LOW_Disposal_Portion_lb__c</columns>
+    <columns>LOW_Fee_Rate_lb__c</columns>
+    <columns>HIGH_Base_Fee_Rate_lb__c</columns>
+    <columns>HIGH_SIM_Portion_lb__c</columns>
+    <columns>HIGH_Disposal_Portion_lb__c</columns>
+    <columns>HIGH_Fee_Rate_lb__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>All</label>
+</ListView>
