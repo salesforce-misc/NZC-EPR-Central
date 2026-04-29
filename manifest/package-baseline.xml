@@ -36,5 +36,9 @@
         <members>NZC_Logo1</members>
         <name>ContentAsset</name>
     </types>
+    <types>
+        <members>EPR_Central_User</members>
+        <name>PermissionSet</name>
+    </types>
     <version>65.0</version>
 </Package>

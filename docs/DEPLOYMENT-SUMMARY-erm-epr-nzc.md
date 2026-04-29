@@ -130,10 +130,23 @@ All reported `Unchanged`, meaning the metadata was already in the org from a pri
 - Pending commit: `manifest/package-industries.xml` (the fix above). Not yet pushed to `salesforce-misc`.
 - Backup branch: `backup/pre-migrate` retains the pre-squash history.
 
+## Permission set: `EPR_Central_User`
+
+End users on this org couldn't see the EPR tabs after the baseline deploy because no permission set was bundled. Created [`force-app/main/default/permissionsets/EPR_Central_User.permissionset-meta.xml`](../force-app/main/default/permissionsets/EPR_Central_User.permissionset-meta.xml) and added it to [`manifest/package-baseline.xml`](../manifest/package-baseline.xml) so future deploys include it automatically.
+
+The permset grants:
+
+- **App visibility**: `EPR_Central` console app.
+- **Tab visibility**: `EPR_Applied_Fee__c`, `EPR_Fee_Schedule__c`, `Product_Packaging__c`.
+- **Object CRUD** (Read/Create/Edit/Delete) on the three custom objects.
+- **Field-level security** for all 27 deployable custom fields (formula fields are read-only; the `EPR_Fee_Schedule__c` master-detail field on `EPR_Applied_Fee__c` is excluded because master-detail FLS is dictated by the parent record's permissions).
+
+Deploy `0Afd3000003HiULCA0` — Created. Assigned to `carlos@erm.demo`. Other users get tabs by assigning this permset (Setup → Permission Sets → EPR Central User → Manage Assignments).
+
 ## Post-deployment manual steps (per [`README.md`](../README.md))
 
 1. **Activate the EPR Central app** — Setup → App Manager → confirm `EPR_Central` is active and assigned.
-2. **Custom object permissions** — grant Read/Create/Edit on `EPR_Fee_Schedule__c`, `EPR_Applied_Fee__c`, `Product_Packaging__c` and configure FLS.
+2. **Assign `EPR_Central_User` permset** to anyone who needs the EPR tabs / object access (already done for `carlos@erm.demo`).
 3. **Activate Lightning record pages** — `Order_Product_Record_Page` (OrderItem) and `Task_Record_Page` (Task). Skip `Document_Clause_Record_Page` (DocumentClause object unavailable in this org).
 4. **Load fee schedule data** — import EPR fee schedule records for the relevant states/years.
 5. **CRM Analytics**: deploy completed. In Analytics Studio, refresh `Oregon_EPR_Forecasted_Fee_Program_Dataset` and confirm the **EPR Fee Forecast Dashboard** renders. If other users need the dashboard, assign them the `CRM Analytics Plus` PSL plus an analytics permset (e.g., `CRM Analytics Plus Admin` or a more scoped permset for end users).
