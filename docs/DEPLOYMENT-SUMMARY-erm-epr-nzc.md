@@ -12,11 +12,11 @@
 
 ## Result
 
-| Tier              | Manifest                                                                | Status    | Components | Deploy ID                     |
-| ----------------- | ----------------------------------------------------------------------- | --------- | ---------- | ----------------------------- |
-| Baseline          | [`manifest/package-baseline.xml`](../manifest/package-baseline.xml)     | Succeeded | 45/45      | `0Afd3000003HZdxCAG`          |
-| Analytics Add-on  | [`manifest/package-analytics.xml`](../manifest/package-analytics.xml)   | Skipped   | n/a        | `0Afd3000003HZfZCAW` (failed) |
-| Industries Add-on | [`manifest/package-industries.xml`](../manifest/package-industries.xml) | Succeeded | 4/4        | `0Afd3000003HZinCAG`          |
+| Tier              | Manifest                                                                | Status                         | Components | Deploy ID                                                                         |
+| ----------------- | ----------------------------------------------------------------------- | ------------------------------ | ---------- | --------------------------------------------------------------------------------- |
+| Baseline          | [`manifest/package-baseline.xml`](../manifest/package-baseline.xml)     | Succeeded                      | 45/45      | `0Afd3000003HZdxCAG`                                                              |
+| Analytics Add-on  | [`manifest/package-analytics.xml`](../manifest/package-analytics.xml)   | Succeeded after PSL assignment | 4/4        | `0Afd3000003HhV3CAK` (prior failures: `0Afd3000003HZfZCAW`, `0Afd3000003HhObCAK`) |
+| Industries Add-on | [`manifest/package-industries.xml`](../manifest/package-industries.xml) | Succeeded                      | 4/4        | `0Afd3000003HZinCAG`                                                              |
 
 ## Baseline (45 components, all green)
 
