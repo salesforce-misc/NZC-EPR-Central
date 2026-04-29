@@ -40,9 +40,9 @@ Product_Packaging | present
 Flow: Oregon EPR Producer Report Preparation Wizard => Active
 ```
 
-## Analytics add-on — skipped
+## Analytics add-on — two fixes required
 
-CRM Analytics is **not enabled** in this org. The first attempt failed with:
+### Failure 1: deploy rejected with "Not available for deploy for this organization"
 
 ```
 WaveApplication EPR                                       => Not available for deploy for this organization
@@ -50,7 +50,42 @@ WaveDashboard   EPR_Fee_Forecast_Dashboard                => Not available for d
 WaveDataset     Oregon_EPR_Forecasted_Fee_Program_Dataset => Not available for deploy for this organization
 ```
 
-This matches the documented prerequisite in [`README.md`](../README.md): _Analytics Add-on requires CRM Analytics enabled_. **No code change needed** — re-run the analytics manifest after CRM Analytics is enabled in the target org.
+CRM Analytics **is** licensed in this org (`CRM Analytics Plus` Active 142/5; `CRM Analytics for Net Zero Cloud` Active 30/3). The deploying user `carlos@erm.demo`, however, had **no** CRM Analytics PSL or admin permission set assigned, so the metadata API rejected all `Wave*` deploys with this misleading error.
+
+**Fix 1 (provisioning, no code change):** assigned to user `005d3000002xr3IAAQ`:
+
+| Type                         | Name                                                          | Record Id            |
+| ---------------------------- | ------------------------------------------------------------- | -------------------- |
+| `PermissionSetLicenseAssign` | `EinsteinAnalyticsPlusPsl` (CRM Analytics Plus)               | `2LAd3000000XeI1GAK` |
+| `PermissionSetAssignment`    | `EinsteinAnalyticsPlusAdmin` (CRM Analytics Plus Admin)       | `0Pad3000005OmFCCA0` |
+| `PermissionSetLicenseAssign` | `TCRMforSustainabilityPsl` (CRM Analytics for Net Zero Cloud) | `2LAd3000000XeJdGAK` |
+
+After this, deploy ID `0Afd3000003HhV3CAK` succeeded with 4/4 components:
+
+- `WaveApplication: EPR` (Changed)
+- `WaveDashboard: EPR_Fee_Forecast_Dashboard` (Unchanged)
+- `WaveDataset: Oregon_EPR_Forecasted_Fee_Program_Dataset` (Unchanged)
+- `ContentAsset: NZC_Logopng1` (Unchanged)
+
+### Failure 2: dashboard runtime error "Xmd [Main, en_US] not found"
+
+```
+Xmd [Main, en_US] not found for Dataset 0Fbd3000000tMBBCA2.
+Please run the dataset's dataflow and then try opening the dashboard again
+```
+
+**Root cause:** [`force-app/main/default/wave/Oregon_EPR_Forecasted_Fee_Program_Dataset.wds-meta.xml`](../force-app/main/default/wave/Oregon_EPR_Forecasted_Fee_Program_Dataset.wds-meta.xml) is a 6-line stub (only `application` / `masterLabel` / `type`). It ships **no XMD, no schema, no recipe, no seed data**. CRM Analytics generates a dataset's XMD only after the **first data load**. Wave REST confirmed `versionCount=0` and `xmds/main` returned `NOT_FOUND` before the fix.
+
+**Fix 2 (Wave External Data API, no repo change):** uploaded a 1-row seed CSV that defines the 15 fields the dashboard references — 8 dimensions (`State`, `Year`, `Material_Class`, `Covered_Material_Type`, `Product_Name`, `Program_Name`, `Accepted_PRO_RAL`, `Accepted_USCL_or_LG_Depot`) and 7 measures (`Estimated_High_End_Fee`, `Estimated_Low_End_Fee`, `Pounds_Sold_lbs`, `Adjusted_High_End_Fee`, `Adjusted_Low_End_Fee`, `High_Fee_Rate_lb`, `Low_Fee_Rate_lb`).
+
+Job `06Vd3000000YJTFEA4` (`InsightsExternalData`, `Operation: Overwrite`) completed in ~10 s. Resulting state:
+
+- `versionCount`: `0` → `1` (`currentVersionId = 0Fcd3000001HJthCAG`).
+- `dataRefreshDate`: `2026-04-07T02:34:52Z` → `2026-04-29T22:22:50Z`.
+- System XMD auto-generated with 8 dimensions / 7 measures.
+- Dashboard now renders without the red "Xmd not found" banner.
+
+> **Note:** the seed row contains placeholder zeros, so visualizations will be sparse until real data is loaded. Replace by either (a) loading `EPR_Fee_Schedule__c` / `Order` / `Program` records and creating a recipe, or (b) re-running the same Wave External Data upload with a populated CSV (the `Operation: Overwrite` job will replace the seed row).
 
 ## Industries add-on — fix required
 
