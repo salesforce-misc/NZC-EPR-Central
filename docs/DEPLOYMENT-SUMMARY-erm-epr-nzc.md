@@ -101,13 +101,14 @@ All reported `Unchanged`, meaning the metadata was already in the org from a pri
 2. **Custom object permissions** — grant Read/Create/Edit on `EPR_Fee_Schedule__c`, `EPR_Applied_Fee__c`, `Product_Packaging__c` and configure FLS.
 3. **Activate Lightning record pages** — `Order_Product_Record_Page` (OrderItem) and `Task_Record_Page` (Task). Skip `Document_Clause_Record_Page` (DocumentClause object unavailable in this org).
 4. **Load fee schedule data** — import EPR fee schedule records for the relevant states/years.
-5. **Optional**: enable CRM Analytics in this org and redeploy [`manifest/package-analytics.xml`](../manifest/package-analytics.xml) to bring in the `EPR` Wave app, dashboard, and dataset.
+5. **CRM Analytics**: deploy completed. In Analytics Studio, refresh `Oregon_EPR_Forecasted_Fee_Program_Dataset` and confirm the **EPR Fee Forecast Dashboard** renders. If other users need the dashboard, assign them the `CRM Analytics Plus` PSL plus an analytics permset (e.g., `CRM Analytics Plus Admin` or a more scoped permset for end users).
 
 ## Reproduce
 
 ```bash
 sf project deploy start --target-org erm-epr-nzc --manifest manifest/package-baseline.xml
 sf project deploy start --target-org erm-epr-nzc --manifest manifest/package-industries.xml
-# Analytics tier (only after CRM Analytics is enabled):
-# sf project deploy start --target-org erm-epr-nzc --manifest manifest/package-analytics.xml
+# Analytics tier (deploying user must have CRM Analytics Plus PSL +
+# CRM Analytics Plus Admin permset, or equivalent "Manage CRM Analytics" rights):
+sf project deploy start --target-org erm-epr-nzc --manifest manifest/package-analytics.xml
 ```
