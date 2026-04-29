@@ -1,0 +1,4 @@
+migration.db
+migration.db-journal
+*.log
+results/

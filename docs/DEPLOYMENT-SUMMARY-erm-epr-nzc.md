@@ -160,3 +160,35 @@ sf project deploy start --target-org erm-epr-nzc --manifest manifest/package-ind
 # CRM Analytics Plus Admin permset, or equivalent "Manage CRM Analytics" rights):
 sf project deploy start --target-org erm-epr-nzc --manifest manifest/package-analytics.xml
 ```
+
+## Data migration from `EPRCentral`
+
+A small Python framework was added under [`scripts/data-migration/`](../scripts/data-migration/README.md) that copies EPR data between orgs using SQLite as intermediate storage. Three subcommands &mdash; `match`, `extract`, `load` &mdash; persist their state in `migration.db` so each phase can be retried independently.
+
+```bash
+cd scripts/data-migration
+python3 migrate.py all --source EPRCentral --target erm-epr-nzc
+```
+
+**First-run results against `erm-epr-nzc`:**
+
+| Object                 | Source | Target before | Outcome                                   |
+| ---------------------- | ------ | ------------- | ----------------------------------------- |
+| `EPR_Fee_Schedule__c`  | 60     | 0             | **60 created** (all Oregon 2025)          |
+| `Product_Packaging__c` | 3      | 0             | 3 skipped &mdash; no `OrderItem` mapping  |
+| `EPR_Applied_Fee__c`   | 60     | 0             | 60 skipped &mdash; no `OrderItem` mapping |
+
+Parent matching by natural key:
+
+- `Account` &mdash; 275 / 277 matched by `Name`.
+- `Product2` &mdash; 84 / 146 matched by `Name + ProductCode`.
+- `Order` &mdash; 0 / 67 matched. The two demo orgs hold disjoint Order data sets (different `OrderNumber`, `EffectiveDate`, `Account`).
+- `OrderItem` &mdash; 0 / 134, cascading from Order.
+
+Because `Product_Packaging__c` and `EPR_Applied_Fee__c` lookup `OrderItem`, they cannot be migrated until the underlying Order/OrderItem records exist in the target. Three options going forward:
+
+1. Manually create the corresponding Orders/OrderItems in `erm-epr-nzc` and re-run `python3 migrate.py load --source EPRCentral --target erm-epr-nzc`.
+2. Add an extension to the script that copies Orders/OrderItems from source into target before loading the EPR rows.
+3. Override `key_fields` in [`migrate.py`](../scripts/data-migration/migrate.py)`PARENT_OBJECTS` if a different natural key would match the data.
+
+The unresolved rows are recorded in `migration.db` (`unresolved` table) and can be inspected via `python3 migrate.py report`.

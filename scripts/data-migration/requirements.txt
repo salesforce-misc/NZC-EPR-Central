@@ -1,0 +1,3 @@
+# Local script uses only Python 3.9+ stdlib (sqlite3, json, urllib, subprocess).
+# The Salesforce CLI (`sf`) must be installed and have both source and target
+# orgs authenticated as available aliases or usernames.
